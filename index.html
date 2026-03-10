@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Balance - PLAY_GAME</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bkash-color: #D12053;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --border-white: rgba(255, 255, 255, 0.15);
+            --accent-gradient: linear-gradient(135deg, #D12053 0%, #b01a46 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top right, #1e1e3f, #111119);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .payment-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border-white);
+            border-radius: 24px;
+            padding: 25px;
+            width: 360px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bkash-logo { width: 110px; margin-bottom: 10px; }
+
+        .welcome-text {
+            font-size: 0.9rem;
+            color: #eee;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .instruction-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--bkash-color);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .instruction-box p { margin: 0; font-size: 0.8rem; color: #bbb; margin-bottom: 8px; }
+
+        .number-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 10px;
+            gap: 12px;
+        }
+
+        .number-box strong { font-size: 1.3rem; color: #fff; letter-spacing: 1px; }
+
+        .copy-icon-btn {
+            background: var(--bkash-color);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .copy-icon-btn:hover { transform: scale(1.1); background: #b01a46; }
+
+        .input-group { margin-bottom: 15px; position: relative; text-align: left; }
+        .input-group i { position: absolute; left: 12px; top: 38px; color: var(--bkash-color); }
+        label { display: block; font-size: 0.8rem; margin-bottom: 5px; color: #bbb; }
+        
+        input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-white);
+            border-radius: 12px;
+            color: #fff;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+        }
+
+        .toast {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-white);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(-100px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-left: 4px solid var(--bkash-color);
+            font-size: 0.85rem;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { font-size: 1rem; }
+        .toast.success i { color: #2ecc71; }
+        .toast.info i { color: #3498db; }
+
+        .spinner { display: none; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="payment-card">
+    <img src="https://www.logo.wine/a/logo/BKash/BKash-bKash2-Logo.wine.svg" alt="bKash" class="bkash-logo">
+    
+    <div class="welcome-text">
+        <i class="fas fa-gamepad"></i> <b>PLAY_GAME</b>-এ আপনার গেমিং যাত্রা শুরু হোক নতুন উদ্যমে! ব্যালেন্স যোগ করতে নিচের ধাপগুলো অনুসরণ করুন।
+    </div>
+
+    <div class="instruction-box">
+        <p>টাকা পাঠাতে <b>সেন্ড মানি</b> করুন (Personal)</p>
+        <div class="number-box">
+            <strong id="bkashNumber">01972682887</strong>
+            <button class="copy-icon-btn" onclick="copyAction()">
+                <i class="fas fa-copy"></i>
+            </button>
+        </div>
+    </div>
+
+    <form id="paymentForm">
+        <div class="input-group">
+            <label>আপনার অ্যাকাউন্ট আইডি বা নাম</label>
+            <i class="fas fa-user-circle"></i>
+            <input type="text" id="userId" placeholder="Enter ID" required>
+        </div>
+        <div class="input-group">
+            <label>টাকার পরিমাণ (BDT)</label>
+            <i class="fas fa-wallet"></i>
+            <input type="number" id="amount" placeholder="0" required>
+        </div>
+        <div class="input-group">
+            <label>ট্রানজেকশন আইডি (TrxID)</label>
+            <i class="fas fa-receipt"></i>
+            <input type="text" id="trxId" placeholder="e.g. 8N7A6D5W" required>
+        </div>
+        <button type="submit" class="verify-btn" id="submitBtn">
+            <span id="btnText">Verify & Add Money</span>
+            <div class="spinner" id="loader"></div>
+        </button>
+    </form>
+</div>
+
+<script>
+    const botToken = "8704920677:AAGyq2OUzzKSAEkPFxcymGQqY8qRz0bRx5Y";
+    const chatId = "7809984933";
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+        toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+
+    function copyAction() {
+        const text = document.getElementById('bkashNumber').innerText;
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            showToast("নাম্বারটি কপি করা হয়েছে!", "info");
+        } catch (err) { }
+        document.body.removeChild(textArea);
+    }
+
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loader = document.getElementById('loader');
+
+        btnText.style.display = 'none';
+        loader.style.display = 'block';
+        submitBtn.disabled = true;
+
+        const userId = document.getElementById('userId').value;
+        const amount = document.getElementById('amount').value;
+        const trxId = document.getElementById('trxId').value;
+        const currentTime = new Date().toLocaleString('en-US', { hour12: true, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+
+        const message = `🚀 *New Payment Received!*%0A%0A👤 *User ID:* ${userId}%0A💰 *Amount:* ${amount} BDT%0A🔑 *TrxID:* \`${trxId}\` %0A🕒 *Time:* ${currentTime}%0A📌 *Status:* #Pending`;
+
+        fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${message}&parse_mode=Markdown`)
+            .then(res => {
+                if(res.ok) {
+                    showToast("রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!");
+                    document.getElementById('paymentForm').reset();
+                }
+            })
+            .finally(() => {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+            });
+    });
+</script>
+
+</body>
+</html>
